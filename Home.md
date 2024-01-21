@@ -1,1 +1,1 @@
-Welcome to the awh wiki!
+Documentation for working with the framework **ANYKS - WEB (AWH)**
