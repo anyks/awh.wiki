@@ -1,0 +1,1 @@
+copyright © [ANYKS](https://anyks.com)
