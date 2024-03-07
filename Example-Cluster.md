@@ -28,9 +28,7 @@ class Executor {
 			}
 		}
 
-		void message(const cluster_t::family_t worker, const pid_t pid, const char * buffer, const size_t size, cluster::core_t * core){
-			(void) core;
-
+		void message(const cluster_t::family_t worker, const pid_t pid, const char * buffer, const size_t size){
 			switch(static_cast <uint8_t> (worker)){
 				case static_cast <uint8_t> (cluster_t::family_t::MASTER):
 					this->_log->print("Message from children [%u]: %s", log_t::flag_t::INFO, pid, string(buffer, size).c_str());
@@ -41,9 +39,7 @@ class Executor {
 			}
 		}
 
-		void run(const awh::core_t::status_t status, core_t * core){
-			(void) core;
-
+		void run(const awh::core_t::status_t status){
 			switch(static_cast <uint8_t> (status)){
 				case static_cast <uint8_t> (awh::core_t::status_t::START):
 					this->_log->print("%s", log_t::flag_t::INFO, "Start cluster");
@@ -70,9 +66,9 @@ int main(int argc, char * argv[]){
 	core.size();
 	core.autoRestart(true);
 
-	core.callback <void (const awh::core_t::status_t, core_t *)> ("status", std::bind(&Executor::run, &executor, _1, _2));
-	core.callback <void (const cluster_t::family_t, const pid_t, const cluster_t::event_t, cluster::core_t *)> ("events", std::bind(&Executor::events, &executor, _1, _2, _3, _4));
-	core.callback <void (const cluster_t::family_t, const pid_t, const char *, const size_t, cluster::core_t *)> ("message", std::bind(&Executor::message, &executor, _1, _2, _3, _4, _5));
+	core.callback <void (const awh::core_t::status_t)> ("status", std::bind(&Executor::run, &executor, _1));
+	core.callback <void (const cluster_t::family_t, const pid_t, const cluster_t::event_t, cluster::core_t *)> ("events", std::bind(&Executor::events, &executor, _1, _2, _3, &core));
+	core.callback <void (const cluster_t::family_t, const pid_t, const char *, const size_t)> ("message", std::bind(&Executor::message, &executor, _1, _2, _3, _4));
 
 	core.start();
 
