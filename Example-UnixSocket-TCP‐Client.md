@@ -8,29 +8,27 @@ class Client {
 	private:
 		const fmk_t * _fmk;
 		const log_t * _log;
-	private:
-		client::sample_t * _sample;
 	public:
 
-		void active(const client::sample_t::mode_t mode){
+		void active(const client::sample_t::mode_t mode, client::sample_t * sample){
 			this->_log->print("%s client", log_t::flag_t::INFO, (mode == client::sample_t::mode_t::CONNECT ? "Connect" : "Disconnect"));
 
 			if(mode == client::sample_t::mode_t::CONNECT){
 				const string message = "Hello World!!!";
 
-				this->_sample->send(message.data(), message.size());
+				sample->send(message.data(), message.size());
 			}
 		}
 
-		void message(const vector <char> & buffer){
+		void message(const vector <char> & buffer, client::sample_t * sample){
 			const string message(buffer.begin(), buffer.end());
 			
 			this->_log->print("%s", log_t::flag_t::INFO, message.c_str());
 			
-			this->_sample->stop();
+			sample->stop();
 		}
 	public:
-		Client(const fmk_t * fmk, const log_t * log, client::sample_t * sample) : _fmk(fmk), _log(log), _sample(sample) {}
+		Client(const fmk_t * fmk, const log_t * log) : _fmk(fmk), _log(log) {}
 };
 
 int main(int argc, char * argv[]){
@@ -40,23 +38,20 @@ int main(int argc, char * argv[]){
 
 	client::core_t core(&dns, &fmk, &log);
 	client::sample_t sample(&core, &fmk, &log);
-	Client executor(&fmk, &log, &sample);
+	Client executor(&fmk, &log);
 
 	log.name("UnixSocket Client");
 	log.format("%H:%M:%S %d.%m.%Y");
 
-	sample.mode({
-		// client::sample_t::flag_t::NOT_INFO,
-		client::sample_t::flag_t::WAIT_MESS,
-	});
+	// sample.mode({client::sample_t::flag_t::NOT_INFO});
 	
 	core.sonet(awh::scheme_t::sonet_t::TCP);
 	core.family(awh::scheme_t::family_t::NIX);
 
 	sample.init("anyks");
 
-	sample.callback <void (const vector <char> &)> ("message", std::bind(&Client::message, &executor, _1));
-	sample.callback <void (const client::sample_t::mode_t)> ("active", std::bind(&Client::active, &executor, _1));
+	sample.callback <void (const vector <char> &, client::sample_t *)> ("message", std::bind(&Client::message, &executor, _1, &sample));
+	sample.callback <void (const client::sample_t::mode_t, client::sample_t *)> ("active", std::bind(&Client::active, &executor, _1, &sample));
 
 	sample.start();
 
