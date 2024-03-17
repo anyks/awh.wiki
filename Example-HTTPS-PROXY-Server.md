@@ -53,9 +53,14 @@ int main(int argc, char * argv[]){
 	log.name("Proxy Server");
 	log.format("%H:%M:%S %d.%m.%Y");
 
-	proxy.cluster();
+	proxy.cluster(awh::scheme_t::mode_t::ENABLED);
 
-	proxy.ca(server::proxy_t::broker_t::CLIENT, "./ca/cert.pem");
+	node_t::ssl_t ssl;
+	ssl.verify = false;
+	ssl.ca     = "./certs/ca.pem";
+	ssl.key    = "./certs/certificates/server-key.pem";
+	ssl.cert   = "./certs/certificates/server-cert.pem";
+	proxy.ssl(ssl);
 
 	proxy.mode({
 		server::proxy_t::flag_t::SYNCPROTO,
@@ -63,15 +68,15 @@ int main(int argc, char * argv[]){
 		server::proxy_t::flag_t::CONNECT_METHOD_SERVER_ENABLE
 	});
 
+	proxy.hosts(server::proxy_t::broker_t::CLIENT, "/etc/hosts");
+
 	// proxy.authType(server::proxy_t::broker_t::SERVER, auth_t::type_t::BASIC);
 	// proxy.authType(server::proxy_t::broker_t::SERVER, auth_t::type_t::DIGEST, auth_t::hash_t::SHA512);
 	proxy.authType(server::proxy_t::broker_t::SERVER, auth_t::type_t::DIGEST, auth_t::hash_t::MD5);
 
-	// proxy.init("anyks", http_t::compress_t::GZIP);
-	// proxy.init(2222, "", http_t::compress_t::GZIP);
-	proxy.init(2222, "127.0.0.1", http_t::compress_t::GZIP);
-	
-	proxy.certificate("./ca/certs/server-cert.pem", "./ca/certs/server-key.pem");
+	// proxy.init("anyks", http_t::compressor_t::GZIP);
+	// proxy.init(2222, "", http_t::compressor_t::GZIP);
+	proxy.init(2222, "127.0.0.1", http_t::compressor_t::GZIP);
 
 	proxy.callback <string (const uint64_t, const string &)> ("extractPassword", std::bind(&Proxy::password, &executor, _1, _2));
 	proxy.callback <bool (const uint64_t, const string &, const string &)> ("checkPassword", std::bind(&Proxy::auth, &executor, _1, _2, _3));
