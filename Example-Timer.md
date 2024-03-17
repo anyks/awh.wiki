@@ -1,49 +1,52 @@
 ```c++
 #include <chrono>
-#include <core/core.hpp>
+#include <core/timer.hpp>
 
 using namespace std;
 using namespace awh;
 
 class Executor {
 	private:
-		chrono::time_point <chrono::system_clock> ts;
-		chrono::time_point <chrono::system_clock> is;
+		chrono::time_point <chrono::system_clock> _ts;
+		chrono::time_point <chrono::system_clock> _is;
 	private:
-		u_short count;
+		u_short _count;
 	private:
 		log_t * _log;
 	public:
 
-		void interval(const u_short id, core_t * core){
+		void interval(const u_short tid, awh::timer_t * timer){
 			auto shift = chrono::system_clock::now();
 
-			this->_log->print("Interval: %u seconds", log_t::flag_t::INFO, chrono::duration_cast <chrono::seconds> (shift - this->is).count());
+			this->_log->print("Interval: %u seconds", log_t::flag_t::INFO, chrono::duration_cast <chrono::seconds> (shift - this->_is).count());
 
-			this->is = shift;
+			this->_is = shift;
 
-			if((this->count++) >= 10){
-				core->clearTimer(id);
-				core->stop();
+			if((this->_count++) >= 10){
+				timer->clear(tid);
+				timer->stop();
 			}
 		}
 
 		void timeout(const u_short id){
-			(void) id;
-
-			this->_log->print("Timeout: %u seconds", log_t::flag_t::INFO, chrono::duration_cast <chrono::seconds> (chrono::system_clock::now() - this->ts).count());
+			this->_log->print("Timeout: %u seconds", log_t::flag_t::INFO, chrono::duration_cast <chrono::seconds> (chrono::system_clock::now() - this->_ts).count());
 		}
 
-		void run(const awh::core_t::status_t status, core_t * core){
+		void run(const awh::core_t::status_t status, awh::timer_t * timer){
 			switch(static_cast <uint8_t> (status)){
 				case static_cast <uint8_t> (awh::core_t::status_t::START): {
-					this->ts = chrono::system_clock::now();
-					this->is = this->ts;
+					this->_ts = chrono::system_clock::now();
+					this->_is = this->_ts;
 
 					this->_log->print("%s", log_t::flag_t::INFO, "Start timer");
 
-					core->setTimeout(10000, std::bind(&Executor::timeout, this, _1));
-					core->setInterval(5000, std::bind(&Executor::interval, this, _1, core));
+					uint16_t tid = timer->timeout(10000);
+
+					timer->set <void (const uint16_t)> (tid, std::bind(&Executor::timeout, this, tid));
+
+					tid = timer->interval(5000);
+
+					timer->set <void (const uint16_t, awh::timer_t *)> (tid, std::bind(&Executor::interval, this, tid, timer));
 				} break;
 				case static_cast <uint8_t> (awh::core_t::status_t::STOP):
 					this->_log->print("%s", log_t::flag_t::INFO, "Stop timer");
@@ -51,7 +54,7 @@ class Executor {
 			}
 		}
 	public:
-		Executor(log_t * log) : ts(chrono::system_clock::now()), is(chrono::system_clock::now()), count(0), _log(log) {}
+		Executor(log_t * log) : _ts(chrono::system_clock::now()), _is(chrono::system_clock::now()), _count(0), _log(log) {}
 };
 
 int main(int argc, char * argv[]){
@@ -59,14 +62,14 @@ int main(int argc, char * argv[]){
 	log_t log(&fmk);
 
 	Executor executor(&log);
-	core_t core(&fmk, &log);
+
+	awh::timer_t timer(&fmk, &log);
 
 	log.name("Timer");
 	log.format("%H:%M:%S %d.%m.%Y");
 
-	core.callback <void (const awh::core_t::status_t, core_t *)> ("status", std::bind(&Executor::run, &executor, _1, &core));
-
-	core.start();
+	timer.callback <void (const awh::core_t::status_t, core_t *)> ("status", std::bind(&Executor::run, &executor, _1, &timer));
+	timer.start();
 
 	return 0;
 }
