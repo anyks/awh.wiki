@@ -45,13 +45,14 @@ int main(int argc, char * argv[]){
 	log.name("Proxy Socks5 Server");
 	log.format("%H:%M:%S %d.%m.%Y");
 
-	proxy.cluster();
-
-	proxy.ca("./ca/cert.pem");
+	node_t::ssl_t ssl;
+	ssl.verify = true;
+	ssl.ca     = "./certs/ca.pem";
+	proxy.ssl(ssl);
 
 	proxy.sonet(awh::scheme_t::sonet_t::TCP);
 
-	proxy.mode({proxy_socks5_t::flag_t::WAIT_MESS});
+	proxy.cluster(awh::scheme_t::mode_t::ENABLED);
 
 	// proxy.init("anyks");
 	// proxy.init(2222);
