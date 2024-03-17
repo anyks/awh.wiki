@@ -9,8 +9,6 @@ class WebServer {
 		const fmk_t * _fmk;
 		const log_t * _log;
 	private:
-		server::awh_t * _awh;
-	private:
 		awh::web_t::method_t _method;
 	public:
 
@@ -39,11 +37,11 @@ class WebServer {
 			this->_log->print("%s client", log_t::flag_t::INFO, (mode == server::web_t::mode_t::CONNECT ? "Connect" : "Disconnect"));
 		}
 
-		void handshake(const int32_t sid, const uint64_t bid, const server::web_t::agent_t agent){
+		void handshake(const int32_t sid, const uint64_t bid, const server::web_t::agent_t agent, server::awh_t * awh){
 
 			if((this->_method == awh::web_t::method_t::GET) && (agent == server::web_t::agent_t::HTTP)){
 
-				cout << "URL: " << this->_awh->parser(sid, bid)->request().url << endl << endl;
+				cout << "URL: " << awh->parser(sid, bid)->request().url << endl << endl;
 			
 				const string body = "<html>\n<head>\n<title>Hello World!</title>\n</head>\n<body>\n"
 				"<h1>\"Hello, World!\" program</h1>\n"
@@ -55,7 +53,7 @@ class WebServer {
 				"Such a program is very simple in most programming languages, and is often used to illustrate the basic syntax of a programming language. It is often the first program written by people learning to code. It can also be used as a sanity test to make sure that computer software intended to compile or run source code is correctly installed, and that the operator understands how to use it.\n"
 				"</div>\n</body>\n</html>\n";
 
-				if(this->_awh->proto(bid) == engine_t::proto_t::HTTP2){
+				if(awh->proto(bid) == engine_t::proto_t::HTTP2){
 
 					vector <pair <string, string>> headers = {
 						{":method", "GET"},
@@ -65,28 +63,28 @@ class WebServer {
 						{"accept-encoding", "gzip, deflate"}
 					};
 
-					if(this->_awh->push2(sid, bid, headers, awh::http2_t::flag_t::NONE) < 0)
+					if(awh->push2(sid, bid, headers, awh::http2_t::flag_t::NONE) < 0)
 						this->_log->print("Push message is not send", log_t::flag_t::WARNING);
 				}
 
-				if(this->_awh->trailers(sid, bid)){
+				if(awh->trailers(sid, bid)){
 
-					this->_awh->trailer(sid, bid, "Goga", "Hello");
-					this->_awh->trailer(sid, bid, "Hello", "World");
-					this->_awh->trailer(sid, bid, "Anyks", "Best of the best");
-					this->_awh->trailer(sid, bid, "Checksum", this->_fmk->hash(body, fmk_t::hash_t::MD5));
+					awh->trailer(sid, bid, "Goga", "Hello");
+					awh->trailer(sid, bid, "Hello", "World");
+					awh->trailer(sid, bid, "Anyks", "Best of the best");
+					awh->trailer(sid, bid, "Checksum", this->_fmk->hash(body, fmk_t::hash_t::MD5));
 
 				}
 
-				this->_awh->send(sid, bid, 200, "OK", vector <char> (body.begin(), body.end()));
+				awh->send(sid, bid, 200, "OK", vector <char> (body.begin(), body.end()));
 			}
 		}
 
-		void request(const int32_t sid, const uint64_t bid, const awh::web_t::method_t method, const uri_t::url_t & url){
+		void request(const int32_t sid, const uint64_t bid, const awh::web_t::method_t method, const uri_t::url_t & url, server::awh_t * awh){
 			this->_method = method;
 
 			if(!url.empty() && (!url.path.empty() && url.path.back().compare("favicon.ico") == 0))
-				this->_awh->send(sid, bid, 404);
+				awh->send(sid, bid, 404);
 		}
 
 		void headers(const int32_t sid, const uint64_t bid, const awh::web_t::method_t method, const uri_t::url_t & url, const unordered_multimap <string, string> & headers){
@@ -99,17 +97,32 @@ class WebServer {
 				cout << "HEADER: " << header.first << ": " << header.second << endl;
 		}
 
-		void entity(const int32_t sid, const uint64_t bid, const awh::web_t::method_t method, const uri_t::url_t & url, const vector <char> & entity){
+		void entity(const int32_t sid, const uint64_t bid, const awh::web_t::method_t method, const uri_t::url_t & url, const vector <char> & entity, server::awh_t * awh){
 			(void) method;
 
 			cout << "URL: " << url << endl << endl;
 
 			cout << "BODY: " << string(entity.begin(), entity.end()) << endl;
 
-			this->_awh->send(sid, bid, 200, "OK", entity, {{"Connection", "close"}});
+			awh->send(sid, bid, 200, "OK", entity, {{"Connection", "close"}});
+		}
+
+		void complete(const int32_t sid, const uint64_t bid, const awh::web_t::method_t method, const uri_t::url_t & url, const vector <char> & entity, const unordered_multimap <string, string> & headers, server::awh_t * awh){
+			(void) method;
+
+			for(auto & header : headers)
+				cout << "HEADER: " << header.first << ": " << header.second << endl;
+
+			cout << "URL: " << url << endl << endl;
+
+			if(!entity.empty()){
+				cout << "BODY: " << string(entity.begin(), entity.end()) << endl;
+
+				awh->send(sid, bid, 200, "OK", entity, {{"Connection", "close"}});
+			}
 		}
 	public:
-		WebServer(const fmk_t * fmk, const log_t * log, server::awh_t * awh) : _fmk(fmk), _log(log), _awh(awh), _method(awh::web_t::method_t::NONE) {}
+		WebServer(const fmk_t * fmk, const log_t * log) : _fmk(fmk), _log(log), _method(awh::web_t::method_t::NONE) {}
 };
 
 int main(int argc, char * argv[]){
@@ -119,7 +132,7 @@ int main(int argc, char * argv[]){
 	server::core_t core(&fmk, &log);
 	server::awh_t awh(&core, &fmk, &log);
 
-	WebServer executor(&fmk, &log, &awh);
+	WebServer executor(&fmk, &log);
 
 	log.name("WEB Server");
 	log.format("%H:%M:%S %d.%m.%Y");
@@ -128,7 +141,13 @@ int main(int argc, char * argv[]){
 	core.proto(awh::engine_t::proto_t::HTTP2);
 	// core.proto(awh::engine_t::proto_t::HTTP1_1);
 	
-	core.cluster();
+	core.cluster(awh::scheme_t::mode_t::ENABLED);
+
+	node_t::ssl_t ssl;
+	ssl.verify = false;
+	ssl.key    = "./certs/certificates/server-key.pem";
+	ssl.cert   = "./certs/certificates/server-cert.pem";
+	core.ssl(ssl);
 
 	awh.clusterAutoRestart(true);
 
@@ -136,22 +155,20 @@ int main(int argc, char * argv[]){
 	awh.authType(auth_t::type_t::DIGEST, auth_t::hash_t::MD5);
 
 	awh.init(2222, "127.0.0.1", {
-		awh::http_t::compress_t::ZSTD,
-		awh::http_t::compress_t::BROTLI,
-		awh::http_t::compress_t::GZIP,
-		awh::http_t::compress_t::DEFLATE,
+		awh::http_t::compressor_t::ZSTD,
+		awh::http_t::compressor_t::BROTLI,
+		awh::http_t::compressor_t::GZIP,
+		awh::http_t::compressor_t::DEFLATE,
 	});
 
 	/*
 	awh.init("anyks", {
-		awh::http_t::compress_t::ZSTD,
-		awh::http_t::compress_t::BROTLI,
-		awh::http_t::compress_t::GZIP,
-		awh::http_t::compress_t::DEFLATE,
+		awh::http_t::compressor_t::ZSTD,
+		awh::http_t::compressor_t::BROTLI,
+		awh::http_t::compressor_t::GZIP,
+		awh::http_t::compressor_t::DEFLATE,
 	});
 	*/
-
-	core.certificate("./ca/certs/server-cert.pem", "./ca/certs/server-key.pem");
 
 	// awh.addOrigin("example.net");
 
@@ -162,10 +179,11 @@ int main(int argc, char * argv[]){
 	awh.callback <bool (const uint64_t, const string &, const string &)> ("checkPassword", std::bind(&WebServer::auth, &executor, _1, _2, _3));
 	awh.callback <void (const uint64_t, const server::web_t::mode_t)> ("active", std::bind(&WebServer::active, &executor, _1, _2));
 	awh.callback <bool (const string &, const string &, const u_int)> ("accept", std::bind(&WebServer::accept, &executor, _1, _2, _3));
-	awh.callback <void (const int32_t, const uint64_t, const server::web_t::agent_t)> ("handshake", std::bind(&WebServer::handshake, &executor, _1, _2, _3));
-	awh.callback <void (const int32_t, const uint64_t, const awh::web_t::method_t, const uri_t::url_t &)> ("request", std::bind(&WebServer::request, &executor, _1, _2, _3, _4));
-	awh.callback <void (const int32_t, const uint64_t, const awh::web_t::method_t, const uri_t::url_t &, const vector <char> &)> ("entity", std::bind(&WebServer::entity, &executor, _1, _2, _3, _4, _5));
-	awh.callback <void (const int32_t, const uint64_t, const awh::web_t::method_t, const uri_t::url_t &, const unordered_multimap <string, string> &)> ("headers", std::bind(&WebServer::headers, &executor, _1, _2, _3, _4, _5));
+	awh.callback <void (const int32_t, const uint64_t, const server::web_t::agent_t, server::awh_t *)> ("handshake", std::bind(&WebServer::handshake, &executor, _1, _2, _3, &awh));
+	awh.callback <void (const int32_t, const uint64_t, const awh::web_t::method_t, const uri_t::url_t &, server::awh_t *)> ("request", std::bind(&WebServer::request, &executor, _1, _2, _3, _4, &awh));
+	// awh.callback <void (const int32_t, const uint64_t, const awh::web_t::method_t, const uri_t::url_t &, const unordered_multimap <string, string> &)> ("headers", std::bind(&WebServer::headers, &executor, _1, _2, _3, _4, _5));
+	// awh.callback <void (const int32_t, const uint64_t, const awh::web_t::method_t, const uri_t::url_t &, const vector <char> &, server::awh_t *)> ("entity", std::bind(&WebServer::entity, &executor, _1, _2, _3, _4, _5, &awh));
+	awh.callback <void (const int32_t, const uint64_t, const awh::web_t::method_t, const uri_t::url_t &, const vector <char> &, const unordered_multimap <string, string> &, server::awh_t *)> ("complete", std::bind(&WebServer::complete, &executor, _1, _2, _3, _4, _5, _6, &awh));
 
 	awh.start();
 
