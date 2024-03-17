@@ -8,8 +8,6 @@ class Server {
 	private:
 		const fmk_t * _fmk;
 		const log_t * _log;
-	private:
-		server::sample_t * _sample;
 	public:
 
 		bool accept(const string & ip, const string & mac, const u_int port){
@@ -24,15 +22,15 @@ class Server {
 			this->_log->print("%s client", log_t::flag_t::INFO, (mode == server::sample_t::mode_t::CONNECT ? "Connect" : "Disconnect"));
 		}
 
-		void message(const uint64_t bid, const vector <char> & buffer){
+		void message(const uint64_t bid, const vector <char> & buffer, server::sample_t * sample){
 			(void) bid;
 
 			this->_log->print("%s", log_t::flag_t::INFO, string(buffer.begin(), buffer.end()).c_str());
 
-			this->_sample->send(bid, buffer.data(), buffer.size());
+			sample->send(bid, buffer.data(), buffer.size());
 		}
 	public:
-		Server(const fmk_t * fmk, const log_t * log, server::sample_t * sample) : _fmk(fmk), _log(log), _sample(sample) {}
+		Server(const fmk_t * fmk, const log_t * log) : _fmk(fmk), _log(log) {}
 };
 
 int main(int argc, char * argv[]){
@@ -43,20 +41,24 @@ int main(int argc, char * argv[]){
 	server::core_t core(&dns, &fmk, &log);
 	server::sample_t sample(&core, &fmk, &log);
 
-	Server executor(&fmk, &log, &sample);
+	Server executor(&fmk, &log);
 
 	log.name("DTLS Server");
 	log.format("%H:%M:%S %d.%m.%Y");
 
-	core.verifySSL(false);
 	core.sonet(awh::scheme_t::sonet_t::DTLS);
-	core.certificate("./ca/certs/server-cert.pem", "./ca/certs/server-key.pem");
+
+	node_t::ssl_t ssl;
+	ssl.verify = false;
+	ssl.key    = "./certs/certificates/server-key.pem";
+	ssl.cert   = "./certs/certificates/server-cert.pem";
+	core.ssl(ssl);
 
 	sample.init(2222, "127.0.0.1");
 
-	sample.callback <void (const uint64_t, const vector <char> &)> ("message", std::bind(&Server::message, &executor, _1, _2));
 	sample.callback <void (const uint64_t, const server::sample_t::mode_t)> ("active", std::bind(&Server::active, &executor, _1, _2));
 	sample.callback <bool (const string &, const string &, const u_int)> ("accept", std::bind(&Server::accept, &executor, _1, _2, _3));
+	sample.callback <void (const uint64_t, const vector <char> &, server::sample_t *)> ("message", std::bind(&Server::message, &executor, _1, _2, &sample));
 
 	sample.start();
 
