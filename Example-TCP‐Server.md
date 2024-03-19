@@ -43,17 +43,18 @@ int main(int argc, char * argv[]){
 
 	Server executor(&fmk, &log);
 
-	log.name("SAMPLE Server");
+	log.name("UnixSocket Server");
 	log.format("%H:%M:%S %d.%m.%Y");
 
 	core.sonet(awh::scheme_t::sonet_t::TCP);
+	core.family(awh::scheme_t::family_t::NIX);
 	core.cluster(awh::scheme_t::mode_t::ENABLED);
 
-	sample.init(2222, "127.0.0.1");
+	sample.init("anyks");
 
 	sample.callback <void (const uint64_t, const server::sample_t::mode_t)> ("active", std::bind(&Server::active, &executor, _1, _2));
 	sample.callback <bool (const string &, const string &, const u_int)> ("accept", std::bind(&Server::accept, &executor, _1, _2, _3));
-	sample.callback <void (const uint64_t, const vector <char> &, server::sample_t *)> ("message", std::bind(&Server::message, &executor, _1, _2, &sample));
+	sample.callback <void (const uint64_t, const vector <char> &)> ("message", std::bind(&Server::message, &executor, _1, _2, &sample));
 
 	sample.start();
 
