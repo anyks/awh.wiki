@@ -40,17 +40,18 @@ int main(int argc, char * argv[]){
 	client::sample_t sample(&core, &fmk, &log);
 	Client executor(&fmk, &log);
 
-	log.name("TCP Client");
+	log.name("UnixSocket Client");
 	log.format("%H:%M:%S %d.%m.%Y");
 
 	// sample.mode({client::sample_t::flag_t::NOT_INFO});
-
+	
 	core.sonet(awh::scheme_t::sonet_t::TCP);
+	core.family(awh::scheme_t::family_t::NIX);
 
-	sample.init(2222, "127.0.0.1");
+	sample.init("anyks");
 
-	sample.callback <void (const vector <char> &, client::sample_t *)> ("message", std::bind(&Client::message, &executor, _1, &sample));
-	sample.callback <void (const client::sample_t::mode_t, client::sample_t *)> ("active", std::bind(&Client::active, &executor, _1, &sample));
+	sample.callback <void (const vector <char> &)> ("message", std::bind(&Client::message, &executor, _1, &sample));
+	sample.callback <void (const client::sample_t::mode_t)> ("active", std::bind(&Client::active, &executor, _1, &sample));
 
 	sample.start();
 
