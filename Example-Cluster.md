@@ -1,5 +1,5 @@
 ```c++
-#include <cluster/core.hpp>
+#include <core/cluster.hpp>
 
 using namespace std;
 using namespace awh;
