@@ -37,7 +37,7 @@ class Executor {
 				case static_cast <uint8_t> (server::web_t::mode_t::CONNECT):
 					this->_log->print("CONNECT", log_t::flag_t::INFO);
 				break;
-				case static_cast <uint8_t> (server::web_t::mode_t::CONNECT):
+				case static_cast <uint8_t> (server::web_t::mode_t::DISCONNECT):
 					this->_log->print("DISCONNECT", log_t::flag_t::INFO);
 				break;
 			}
