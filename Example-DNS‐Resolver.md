@@ -23,6 +23,13 @@ int main(int argc, char * argv[]){
 	log.print("IP3: %s", log_t::flag_t::INFO, dns.resolve("google.com").c_str());
 
 	log.print("IP4: %s", log_t::flag_t::INFO, dns.resolve("stalin.info").c_str());
+
+	const auto & yandex = dns.search("77.88.55.60");
+	if(!yandex.empty()){
+		for(auto & domain : yandex)
+			log.print("Domain: %s => %s", log_t::flag_t::INFO, domain.c_str(), "77.88.55.60");
+	}
+	
 	log.print("Encode domain \"ремпрофи.рф\" == \"%s\"", log_t::flag_t::INFO, dns.encode("ремпрофи.рф").c_str());
 	log.print("Decode domain \"xn--e1agliedd7a.xn--p1ai\" == \"%s\"", log_t::flag_t::INFO, dns.decode("xn--e1agliedd7a.xn--p1ai").c_str());
 
