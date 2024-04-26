@@ -180,6 +180,14 @@ int main(int argc, char * argv[]){
 	net = "73:0b:04:0d:db:79";
 	cout << " MAC: 73:0b:04:0d:db:79 || " << net << endl;
 
+	net.arpa("70.255.255.5.in-addr.arpa");
+	cout << " ARPA: 70.255.255.5.in-addr.arpa || " << net << endl;
+	cout << " ARPA IPv4: " << net.arpa() << endl;
+
+	net.arpa("b.a.9.8.7.6.5.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa");
+	cout << " ARPA: b.a.9.8.7.6.5.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa || " << net << endl;
+	cout << " ARPA IPv6: " << net.arpa() << endl;
+
 	return 0;
 }
 ```
