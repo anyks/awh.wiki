@@ -1,4 +1,3 @@
-### Example IP-address
 ```c++
 #include <net/net.hpp>
 
