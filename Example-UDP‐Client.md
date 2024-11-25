@@ -31,7 +31,7 @@ class Client {
 		Client(const fmk_t * fmk, const log_t * log) : _fmk(fmk), _log(log) {}
 };
 
-int main(int argc, char * argv[]){
+int32_t main(int32_t argc, char * argv[]){
 	fmk_t fmk;
 	log_t log(&fmk);
 	dns_t dns(&fmk, &log);
@@ -54,6 +54,6 @@ int main(int argc, char * argv[]){
 
 	sample.start();
 
-	return 0;
+	return EXIT_SUCCESS;
 }
 ```
