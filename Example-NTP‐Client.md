@@ -5,7 +5,7 @@
 using namespace std;
 using namespace awh;
 
-int main(int argc, char * argv[]){
+int32_t main(int32_t argc, char * argv[]){
 	fmk_t fmk;
 	log_t log(&fmk);
 	ntp_t ntp(&fmk, &log);
@@ -20,6 +20,6 @@ int main(int argc, char * argv[]){
 
 	log.print("Time: %s", log_t::flag_t::INFO, fmk.time2str((ntp.request() / 1000), "%H:%M:%S %d.%m.%Y").c_str());
 
-	return 0;
+	return EXIT_SUCCESS;
 }
 ```
