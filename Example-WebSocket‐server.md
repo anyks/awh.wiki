@@ -24,7 +24,7 @@ class Executor {
 		}
 	public:
 
-		bool accept(const string & ip, const string & mac, const u_int port){
+		bool accept(const string & ip, const string & mac, const uint32_t port){
 			this->_log->print("ACCEPT: IP=%s, MAC=%s, PORT=%d", log_t::flag_t::INFO, ip.c_str(), mac.c_str(), port);
 
 			return true;
@@ -43,7 +43,7 @@ class Executor {
 			}
 		}
 
-		void error(const uint64_t bid, const u_int code, const string & mess){
+		void error(const uint64_t bid, const uint32_t code, const string & mess){
 			(void) bid;
 
 			this->_log->print("%s [%u]", log_t::flag_t::CRITICAL, mess.c_str(), code);
@@ -69,7 +69,7 @@ class Executor {
 			(void) bid;
 			(void) method;
 
-			uri_t uri(this->_fmk);
+			uri_t uri(this->_fmk, this->_log);
 
 			this->_log->print("REQUEST ID=%zu URL=%s", log_t::flag_t::INFO, bid, uri.url(url).c_str());
 
@@ -80,7 +80,7 @@ class Executor {
 		Executor(const fmk_t * fmk, const log_t * log) : _fmk(fmk), _log(log) {}
 };
 
-int main(int argc, char * argv[]){
+int32_t main(int32_t argc, char * argv[]){
 	fmk_t fmk;
 	log_t log(&fmk);
 
@@ -120,14 +120,14 @@ int main(int argc, char * argv[]){
 
 	ws.callback <string (const uint64_t, const string &)> ("extractPassword", std::bind(&Executor::password, &executor, _1, _2));
 	ws.callback <bool (const uint64_t, const string &, const string &)> ("checkPassword", std::bind(&Executor::auth, &executor, _1, _2, _3));
-	ws.callback <bool (const string &, const string &, const u_int)> ("accept", std::bind(&Executor::accept, &executor, _1, _2, _3));
+	ws.callback <bool (const string &, const string &, const uint32_t)> ("accept", std::bind(&Executor::accept, &executor, _1, _2, _3));
 	ws.callback <void (const uint64_t, const server::web_t::mode_t)> ("active", std::bind(&Executor::active, &executor, _1, _2));
-	ws.callback <void (const uint64_t, const u_int, const string &)> ("errorWebsocket", std::bind(&Executor::error, &executor, _1, _2, _3));
+	ws.callback <void (const uint64_t, const uint32_t, const string &)> ("errorWebsocket", std::bind(&Executor::error, &executor, _1, _2, _3));
 	ws.callback <void (const uint64_t, const vector <char> &, const bool)> ("messageWebsocket", std::bind(&Executor::message, &executor, _1, _2, _3, &ws));
 	ws.callback <void (const int32_t, const uint64_t, const awh::web_t::method_t, const uri_t::url_t &, const unordered_multimap <string, string> &)> ("headers", std::bind(&Executor::headers, &executor, _1, _2, _3, _4, _5));
 
 	ws.start();
 
-	return 0;
+	return EXIT_SUCCESS;
 }
 ```
