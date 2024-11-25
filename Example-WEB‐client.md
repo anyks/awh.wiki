@@ -4,10 +4,10 @@
 using namespace std;
 using namespace awh;
 
-int main(int argc, char * argv[]){
+int32_t main(int32_t argc, char * argv[]){
 	fmk_t fmk{};
 	log_t log(&fmk);
-	uri_t uri(&fmk);
+	uri_t uri(&fmk, &log);
 
 	client::core_t core(&fmk, &log);
 	client::awh_t awh(&core, &fmk, &log);
@@ -39,6 +39,9 @@ int main(int argc, char * argv[]){
 	// awh.proxy("https://user:password@host.com:port");
 	// awh.proxy("socks5://user:password@host.com:port");
 
+	// awh.proxy(client::scheme_t::work_t::ALLOW);
+	// awh.proxy(client::scheme_t::work_t::DISALLOW);
+
 	// awh.authTypeProxy(auth_t::type_t::BASIC);
 	// awh.authTypeProxy(auth_t::type_t::DIGEST, auth_t::hash_t::MD5);
 
@@ -58,6 +61,6 @@ int main(int argc, char * argv[]){
 	if(!body.empty())
 		cout << "RESPONSE: " << string(body.begin(), body.end()) << endl;
 
-	return 0;
+	return EXIT_SUCCESS;
 }
 ```
