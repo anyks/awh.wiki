@@ -10,7 +10,7 @@ class Server {
 		const log_t * _log;
 	public:
 
-		bool accept(const string & ip, const string & mac, const u_int port){
+		bool accept(const string & ip, const string & mac, const uint32_t port){
 			this->_log->print("ACCEPT: ip = %s, mac = %s, port = %d", log_t::flag_t::INFO, ip.c_str(), mac.c_str(), port);
 
 			return true;
@@ -33,7 +33,7 @@ class Server {
 		Server(const fmk_t * fmk, const log_t * log) : _fmk(fmk), _log(log) {}
 };
 
-int main(int argc, char * argv[]){
+int32_t main(int32_t argc, char * argv[]){
 	fmk_t fmk;
 	log_t log(&fmk);
 	dns_t dns(&fmk, &log);
@@ -53,11 +53,11 @@ int main(int argc, char * argv[]){
 	sample.init("anyks");
 
 	sample.callback <void (const uint64_t, const server::sample_t::mode_t)> ("active", std::bind(&Server::active, &executor, _1, _2));
-	sample.callback <bool (const string &, const string &, const u_int)> ("accept", std::bind(&Server::accept, &executor, _1, _2, _3));
+	sample.callback <bool (const string &, const string &, const uint32_t)> ("accept", std::bind(&Server::accept, &executor, _1, _2, _3));
 	sample.callback <void (const uint64_t, const vector <char> &)> ("message", std::bind(&Server::message, &executor, _1, _2, &sample));
 
 	sample.start();
 
-	return 0;
+	return EXIT_SUCCESS;
 }
 ```
