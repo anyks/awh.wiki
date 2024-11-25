@@ -5,7 +5,7 @@
 using namespace std;
 using namespace awh;
 
-int main(int argc, char * argv[]){
+int32_t main(int32_t argc, char * argv[]){
 	fmk_t fmk;
 	log_t log(&fmk);
 	core_t core(&fmk, &log);
@@ -18,6 +18,6 @@ int main(int argc, char * argv[]){
 
 	log.print("PING result=%f", log_t::flag_t::INFO, result);
 
-	return 0;
+	return EXIT_SUCCESS;
 }
 ```
