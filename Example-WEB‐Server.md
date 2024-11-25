@@ -6,6 +6,8 @@ using namespace awh;
 
 class WebServer {
 	private:
+		hash_t _hash;
+	private:
 		const fmk_t * _fmk;
 		const log_t * _log;
 	private:
@@ -25,7 +27,7 @@ class WebServer {
 		}
 	public:
 
-		bool accept(const string & ip, const string & mac, const u_int port){
+		bool accept(const string & ip, const string & mac, const uint32_t port){
 			this->_log->print("ACCEPT: IP=%s, MAC=%s, PORT=%d", log_t::flag_t::INFO, ip.c_str(), mac.c_str(), port);
 
 			return true;
@@ -72,7 +74,7 @@ class WebServer {
 					awh->trailer(sid, bid, "Goga", "Hello");
 					awh->trailer(sid, bid, "Hello", "World");
 					awh->trailer(sid, bid, "Anyks", "Best of the best");
-					awh->trailer(sid, bid, "Checksum", this->_fmk->hash(body, fmk_t::hash_t::MD5));
+					awh->trailer(sid, bid, "Checksum", this->_hash.hashing <string> (body, hash_t::type_t::MD5));
 
 				}
 
@@ -122,10 +124,10 @@ class WebServer {
 			}
 		}
 	public:
-		WebServer(const fmk_t * fmk, const log_t * log) : _fmk(fmk), _log(log), _method(awh::web_t::method_t::NONE) {}
+		WebServer(const fmk_t * fmk, const log_t * log) : _hash(log), _fmk(fmk), _log(log), _method(awh::web_t::method_t::NONE) {}
 };
 
-int main(int argc, char * argv[]){
+int32_t main(int32_t argc, char * argv[]){
 	fmk_t fmk;
 	log_t log(&fmk);
 
@@ -148,8 +150,6 @@ int main(int argc, char * argv[]){
 	ssl.key    = "./certs/certificates/server-key.pem";
 	ssl.cert   = "./certs/certificates/server-cert.pem";
 	core.ssl(ssl);
-
-	awh.clusterAutoRestart(true);
 
 	// awh.authType(auth_t::type_t::BASIC);
 	awh.authType(auth_t::type_t::DIGEST, auth_t::hash_t::MD5);
@@ -178,7 +178,7 @@ int main(int argc, char * argv[]){
 	awh.callback <string (const uint64_t, const string &)> ("extractPassword", std::bind(&WebServer::password, &executor, _1, _2));
 	awh.callback <bool (const uint64_t, const string &, const string &)> ("checkPassword", std::bind(&WebServer::auth, &executor, _1, _2, _3));
 	awh.callback <void (const uint64_t, const server::web_t::mode_t)> ("active", std::bind(&WebServer::active, &executor, _1, _2));
-	awh.callback <bool (const string &, const string &, const u_int)> ("accept", std::bind(&WebServer::accept, &executor, _1, _2, _3));
+	awh.callback <bool (const string &, const string &, const uint32_t)> ("accept", std::bind(&WebServer::accept, &executor, _1, _2, _3));
 	awh.callback <void (const int32_t, const uint64_t, const server::web_t::agent_t)> ("handshake", std::bind(&WebServer::handshake, &executor, _1, _2, _3, &awh));
 	awh.callback <void (const int32_t, const uint64_t, const awh::web_t::method_t, const uri_t::url_t &)> ("request", std::bind(&WebServer::request, &executor, _1, _2, _3, _4, &awh));
 	// awh.callback <void (const int32_t, const uint64_t, const awh::web_t::method_t, const uri_t::url_t &, const unordered_multimap <string, string> &)> ("headers", std::bind(&WebServer::headers, &executor, _1, _2, _3, _4, _5));
@@ -187,6 +187,6 @@ int main(int argc, char * argv[]){
 
 	awh.start();
 
-	return 0;
+	return EXIT_SUCCESS;
 }
 ```
