@@ -1,4 +1,3 @@
-### Example TLS-server
 ```c++
 #include <server/sample.hpp>
 
