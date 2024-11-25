@@ -12,7 +12,7 @@ class WebClient {
 		const log_t * _log;
 	public:
 		
-		void message(const int32_t sid, const uint64_t rid, const u_int code, const string & message){
+		void message(const int32_t sid, const uint64_t rid, const uint32_t code, const string & message){
 			(void) rid;
 			
 			if(code >= 300)
@@ -23,7 +23,7 @@ class WebClient {
 			this->_log->print("%s client", log_t::flag_t::INFO, (mode == client::web_t::mode_t::CONNECT ? "Connect" : "Disconnect"));
 			
 			if(mode == client::web_t::mode_t::CONNECT){
-				uri_t uri(this->_fmk);
+				uri_t uri(this->_fmk, this->_log);
 
 				client::web_t::request_t req1, req2;
 
@@ -38,7 +38,7 @@ class WebClient {
 			}
 		}
 
-		void entity(const int32_t sid, const uint64_t rid, const u_int code, const string & message, const vector <char> & entity, client::awh_t * awh){
+		void entity(const int32_t sid, const uint64_t rid, const uint32_t code, const string & message, const vector <char> & entity, client::awh_t * awh){
 
 			(void) sid;
 			(void) rid;
@@ -51,7 +51,7 @@ class WebClient {
 				awh->stop();
 		}
 
-		void headers(const int32_t sid, const uint64_t rid, const u_int code, const string & message, const unordered_multimap <string, string> & headers){
+		void headers(const int32_t sid, const uint64_t rid, const uint32_t code, const string & message, const unordered_multimap <string, string> & headers){
 			(void) sid;
 			(void) rid;
 
@@ -61,7 +61,7 @@ class WebClient {
 			cout << endl;
 		}
 
-		void complete(const int32_t sid, const uint64_t rid, const u_int code, const string & message, const vector <char> & entity, const unordered_multimap <string, string> & headers, client::awh_t * awh){
+		void complete(const int32_t sid, const uint64_t rid, const uint32_t code, const string & message, const vector <char> & entity, const unordered_multimap <string, string> & headers, client::awh_t * awh){
 			(void) sid;
 			(void) rid;
 
@@ -81,7 +81,7 @@ class WebClient {
 		WebClient(const fmk_t * fmk, const log_t * log) : _fmk(fmk), _log(log) {}
 };
 
-int main(int argc, char * argv[]){
+int32_t main(int32_t argc, char * argv[]){
 	fmk_t fmk{};
 	log_t log(&fmk);
 
@@ -117,6 +117,9 @@ int main(int argc, char * argv[]){
 	// awh.proxy("https://user:password@host.com:port");
 	// awh.proxy("socks5://user:password@host.com:port");
 
+	// awh.proxy(client::scheme_t::work_t::ALLOW);
+	// awh.proxy(client::scheme_t::work_t::DISALLOW);
+
 	// awh.authTypeProxy(auth_t::type_t::BASIC);
 	// awh.authTypeProxy(auth_t::type_t::DIGEST, auth_t::hash_t::MD5);
 
@@ -130,14 +133,14 @@ int main(int argc, char * argv[]){
 	*/
 
 	awh.callback <void (const client::web_t::mode_t)> ("active", std::bind(&WebClient::active, &executor, _1, &awh));
-	awh.callback <void (const int32_t, const uint64_t, const u_int, const string &)> ("response", std::bind(&WebClient::message, &executor, _1, _2, _3, _4));
-	// awh.callback <void (const int32_t, const uint64_t, const u_int, const string &, const unordered_multimap <string, string> &)> ("headers", std::bind(&WebClient::headers, &executor, _1, _2, _3, _4, _5));
-	// awh.callback <void (const int32_t, const uint64_t, const u_int, const string &, const vector <char> &)> ("entity", std::bind(&WebClient::entity, &executor, _1, _2, _3, _4, _5, &awh));
-	awh.callback <void (const int32_t, const uint64_t, const u_int, const string &, const vector <char> &, const unordered_multimap <string, string> &)> ("complete", std::bind(&WebClient::complete, &executor, _1, _2, _3, _4, _5, _6, &awh));
+	awh.callback <void (const int32_t, const uint64_t, const uint32_t, const string &)> ("response", std::bind(&WebClient::message, &executor, _1, _2, _3, _4));
+	// awh.callback <void (const int32_t, const uint64_t, const uint32_t, const string &, const unordered_multimap <string, string> &)> ("headers", std::bind(&WebClient::headers, &executor, _1, _2, _3, _4, _5));
+	// awh.callback <void (const int32_t, const uint64_t, const uint32_t, const string &, const vector <char> &)> ("entity", std::bind(&WebClient::entity, &executor, _1, _2, _3, _4, _5, &awh));
+	awh.callback <void (const int32_t, const uint64_t, const uint32_t, const string &, const vector <char> &, const unordered_multimap <string, string> &)> ("complete", std::bind(&WebClient::complete, &executor, _1, _2, _3, _4, _5, _6, &awh));
 	
 	awh.init("https://apple.com");
 	awh.start();
 
-	return 0;
+	return EXIT_SUCCESS;
 }
 ```
