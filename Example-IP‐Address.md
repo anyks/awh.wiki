@@ -1,11 +1,14 @@
+### Example IP-address
 ```c++
 #include <net/net.hpp>
 
 using namespace std;
 using namespace awh;
 
-int main(int argc, char * argv[]){
-	net_t net{};
+int32_t main(int32_t argc, char * argv[]){
+	fmk_t fmk;
+	log_t log(&fmk);
+	net_t net(&log);
 
 	net = "[2001:0db8:11a3:09d7:1f34:8a2e:07a0:765d]";
 	cout << " [2001:0db8:11a3:09d7:1f34:8a2e:07a0:765d] || " << net << " === " << net.get(net_t::format_t::LONG_IPV4) << " === " << net.get(net_t::format_t::MIDDLE_IPV4) << " === " << net.get(net_t::format_t::SHORT_IPV4) << endl;
@@ -93,11 +96,11 @@ int main(int argc, char * argv[]){
 
 	net = "192.168.3.192";
 	cout << " Get address mask from network prefix = 9 || " << net.prefix2Mask(9) << endl;
-	cout << " Get address prefix from network mask = 255.128.0.0 || " << (u_short) net.mask2Prefix("255.128.0.0") << endl;
+	cout << " Get address prefix from network mask = 255.128.0.0 || " << static_cast <uint16_t> (net.mask2Prefix("255.128.0.0")) << endl;
 
 	net = "2001:1234:abcd:5678:9877:3322:5541:aabb";
 	cout << " Get address mask from network prefix = 53 || " << net.prefix2Mask(53) << endl;
-	cout << " Get address prefix from network mask = FFFF:FFFF:FFFF:F800:: || " << (u_short) net.mask2Prefix("FFFF:FFFF:FFFF:F800::") << endl;
+	cout << " Get address prefix from network mask = FFFF:FFFF:FFFF:F800:: || " << static_cast <uint16_t> (net.mask2Prefix("FFFF:FFFF:FFFF:F800::")) << endl;
 
 	net = "192.168.3.192";
 	cout << boolalpha;
@@ -188,6 +191,6 @@ int main(int argc, char * argv[]){
 	cout << " ARPA: b.a.9.8.7.6.5.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa || " << net << endl;
 	cout << " ARPA IPv6: " << net.arpa() << endl;
 
-	return 0;
+	return EXIT_SUCCESS;
 }
 ```
