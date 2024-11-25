@@ -10,12 +10,12 @@ class Executor {
 		chrono::time_point <chrono::system_clock> _ts;
 		chrono::time_point <chrono::system_clock> _is;
 	private:
-		u_short _count;
+		uint16_t _count;
 	private:
 		log_t * _log;
 	public:
 
-		void interval(const u_short tid, awh::timer_t * timer){
+		void interval(const uint16_t tid, awh::timer_t * timer){
 			auto shift = chrono::system_clock::now();
 
 			this->_log->print("Interval: %u seconds", log_t::flag_t::INFO, chrono::duration_cast <chrono::seconds> (shift - this->_is).count());
@@ -28,11 +28,11 @@ class Executor {
 			}
 		}
 
-		void timeout(const u_short id){
+		void timeout(const uint16_t id){
 			this->_log->print("Timeout: %u seconds", log_t::flag_t::INFO, chrono::duration_cast <chrono::seconds> (chrono::system_clock::now() - this->_ts).count());
 		}
 
-		void run(const awh::core_t::status_t status, awh::timer_t * timer){
+		void launched(const awh::core_t::status_t status, awh::timer_t * timer){
 			switch(static_cast <uint8_t> (status)){
 				case static_cast <uint8_t> (awh::core_t::status_t::START): {
 					this->_ts = chrono::system_clock::now();
@@ -57,7 +57,7 @@ class Executor {
 		Executor(log_t * log) : _ts(chrono::system_clock::now()), _is(chrono::system_clock::now()), _count(0), _log(log) {}
 };
 
-int main(int argc, char * argv[]){
+int32_t main(int32_t argc, char * argv[]){
 	fmk_t fmk;
 	log_t log(&fmk);
 
@@ -68,9 +68,9 @@ int main(int argc, char * argv[]){
 	log.name("Timer");
 	log.format("%H:%M:%S %d.%m.%Y");
 
-	timer.callback <void (const awh::core_t::status_t, core_t *)> ("status", std::bind(&Executor::run, &executor, _1, &timer));
+	timer.callback <void (const awh::core_t::status_t)> ("status", std::bind(&Executor::launched, &executor, _1, &timer));
 	timer.start();
 
-	return 0;
+	return EXIT_SUCCESS;
 }
 ```
