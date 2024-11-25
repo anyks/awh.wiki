@@ -36,7 +36,7 @@ class Executor {
 		}
 	public:
 
-		void error(const u_int code, const string & mess){
+		void error(const uint32_t code, const string & mess){
 			this->_log->print("%s [%u]", log_t::flag_t::CRITICAL, mess.c_str(), code);
 		}
 
@@ -59,7 +59,7 @@ class Executor {
 		Executor(const fmk_t * fmk, const log_t * log) : _fmk(fmk), _log(log) {}
 };
 
-int main(int argc, char * argv[]){
+int32_t main(int32_t argc, char * argv[]){
 	fmk_t fmk;
 	log_t log(&fmk);
 
@@ -93,6 +93,9 @@ int main(int argc, char * argv[]){
 	// ws.proxy("https://user:password@host.com:port");
 	// ws.proxy("socks5://user:password@host.com:port");
 
+	// ws.proxy(client::scheme_t::work_t::ALLOW);
+	// ws.proxy(client::scheme_t::work_t::DISALLOW);
+
 	// ws.authTypeProxy(auth_t::type_t::BASIC);
 	// ws.authTypeProxy(auth_t::type_t::DIGEST, auth_t::hash_t::MD5);
 	
@@ -107,12 +110,12 @@ int main(int argc, char * argv[]){
 	// ws.extensions({{"test1", "test2", "test3"},{"good1", "good2", "good3"}});
 
 	ws.callback <void (const awh::core_t::status_t)> ("status", std::bind(&Executor::status, &executor, _1));
-	ws.callback <void (const u_int, const string &)> ("errorWebsocket", std::bind(&Executor::error, &executor, _1, _2));
+	ws.callback <void (const uint32_t, const string &)> ("errorWebsocket", std::bind(&Executor::error, &executor, _1, _2));
 	ws.callback <void (const vector <char> &, const bool)> ("messageWebsocket", std::bind(&Executor::message, &executor, _1, _2, &ws));
 	ws.callback <void (const int32_t, const uint64_t, const client::web_t::agent_t)> ("handshake", std::bind(&Executor::handshake, &executor, _1, _2, _3, &ws));
 
 	ws.start();
 
-	return 0;
+	return EXIT_SUCCESS;
 }
 ```
