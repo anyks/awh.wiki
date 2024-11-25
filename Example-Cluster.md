@@ -34,7 +34,7 @@ class Executor {
 					this->_log->print("Message from children [%u]: %s", log_t::flag_t::INFO, pid, string(buffer, size).c_str());
 				break;
 				case static_cast <uint8_t> (cluster_t::family_t::CHILDREN):
-					this->_log->print("Message from master: %s [%u]", log_t::flag_t::INFO, string(buffer, size).c_str(), getpid());
+					this->_log->print("Message from master: %s [%u]", log_t::flag_t::INFO, string(buffer, size).c_str(), ::getpid());
 				break;
 			}
 		}
@@ -53,7 +53,7 @@ class Executor {
 		Executor(log_t * log) : _log(log) {}
 };
 
-int main(int argc, char * argv[]){
+int32_t main(int32_t argc, char * argv[]){
 	fmk_t fmk;
 	log_t log(&fmk);
 
@@ -72,6 +72,6 @@ int main(int argc, char * argv[]){
 
 	core.start();
 
-	return 0;
+	return EXIT_SUCCESS;
 }
 ```
