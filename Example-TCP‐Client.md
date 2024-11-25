@@ -31,7 +31,7 @@ class Client {
 		Client(const fmk_t * fmk, const log_t * log) : _fmk(fmk), _log(log) {}
 };
 
-int main(int argc, char * argv[]){
+int32_t main(int32_t argc, char * argv[]){
 	fmk_t fmk;
 	log_t log(&fmk);
 	dns_t dns(&fmk, &log);
@@ -40,21 +40,20 @@ int main(int argc, char * argv[]){
 	client::sample_t sample(&core, &fmk, &log);
 	Client executor(&fmk, &log);
 
-	log.name("UnixSocket Client");
+	log.name("TCP Client");
 	log.format("%H:%M:%S %d.%m.%Y");
 
 	// sample.mode({client::sample_t::flag_t::NOT_INFO});
-	
-	core.sonet(awh::scheme_t::sonet_t::TCP);
-	core.family(awh::scheme_t::family_t::NIX);
 
-	sample.init("anyks");
+	core.sonet(awh::scheme_t::sonet_t::TCP);
+
+	sample.init(2222, "127.0.0.1");
 
 	sample.callback <void (const vector <char> &)> ("message", std::bind(&Client::message, &executor, _1, &sample));
 	sample.callback <void (const client::sample_t::mode_t)> ("active", std::bind(&Client::active, &executor, _1, &sample));
 
 	sample.start();
 
-	return 0;
+	return EXIT_SUCCESS;
 }
 ```
