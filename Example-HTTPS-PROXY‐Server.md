@@ -1,21 +1,21 @@
 ```c++
 #include <server/proxy.hpp>
 
-using namespace std;
 using namespace awh;
+using namespace placeholders;
 
 class Proxy {
 	private:
 		log_t * _log;
 	public:
 
-		string password(const uint64_t bid, const string & login){
+		string password([[maybe_unused]] const uint64_t bid, [[maybe_unused]] const string & login){
 			this->_log->print("USER: %s, PASS: %s", log_t::flag_t::INFO, login.c_str(), "password");
 
 			return "password";
 		}
 
-		bool auth(const uint64_t bid, const string & login, const string & password){
+		bool auth([[maybe_unused]] const uint64_t bid, [[maybe_unused]] const string & login, const string & password){
 			this->_log->print("USER: %s, PASS: %s", log_t::flag_t::INFO, login.c_str(), password.c_str());
 
 			return true;
@@ -27,9 +27,7 @@ class Proxy {
 			return true;
 		}
 
-		void active(const uint64_t bid, const server::proxy_t::broker_t broker, const server::web_t::mode_t mode){
-			(void) bid;
-
+		void active([[maybe_unused]] const uint64_t bid, const server::proxy_t::broker_t broker, const server::web_t::mode_t mode){
 			switch(static_cast <uint8_t> (broker)){
 				case static_cast <uint8_t> (server::proxy_t::broker_t::CLIENT):
 					this->_log->print("%s client", log_t::flag_t::INFO, (mode == server::web_t::mode_t::CONNECT ? "Connect" : "Disconnect"));
