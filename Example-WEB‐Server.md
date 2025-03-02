@@ -1,8 +1,8 @@
 ```c++
 #include <server/awh.hpp>
 
-using namespace std;
 using namespace awh;
+using namespace placeholders;
 
 class WebServer {
 	private:
@@ -33,9 +33,7 @@ class WebServer {
 			return true;
 		}
 
-		void active(const uint64_t bid, const server::web_t::mode_t mode){
-			(void) bid;
-
+		void active([[maybe_unused]] const uint64_t bid, const server::web_t::mode_t mode){
 			this->_log->print("%s client", log_t::flag_t::INFO, (mode == server::web_t::mode_t::CONNECT ? "Connect" : "Disconnect"));
 		}
 
@@ -89,19 +87,12 @@ class WebServer {
 				awh->send(sid, bid, 404);
 		}
 
-		void headers(const int32_t sid, const uint64_t bid, const awh::web_t::method_t method, const uri_t::url_t & url, const unordered_multimap <string, string> & headers){
-			(void) sid;
-			(void) bid;
-			(void) url;
-			(void) method;
-
+		void headers([[maybe_unused]] const int32_t sid, [[maybe_unused]] const uint64_t bid, [[maybe_unused]] const awh::web_t::method_t method, [[maybe_unused]] const uri_t::url_t & url, const unordered_multimap <string, string> & headers){
 			for(auto & header : headers)
 				cout << "HEADER: " << header.first << ": " << header.second << endl;
 		}
 
-		void entity(const int32_t sid, const uint64_t bid, const awh::web_t::method_t method, const uri_t::url_t & url, const vector <char> & entity, server::awh_t * awh){
-			(void) method;
-
+		void entity(const int32_t sid, const uint64_t bid, [[maybe_unused]] const awh::web_t::method_t method, const uri_t::url_t & url, const vector <char> & entity, server::awh_t * awh){
 			cout << "URL: " << url << endl << endl;
 
 			cout << "BODY: " << string(entity.begin(), entity.end()) << endl;
@@ -109,9 +100,7 @@ class WebServer {
 			awh->send(sid, bid, 200, "OK", entity, {{"Connection", "close"}});
 		}
 
-		void complete(const int32_t sid, const uint64_t bid, const awh::web_t::method_t method, const uri_t::url_t & url, const vector <char> & entity, const unordered_multimap <string, string> & headers, server::awh_t * awh){
-			(void) method;
-
+		void complete(const int32_t sid, const uint64_t bid, [[maybe_unused]] const awh::web_t::method_t method, const uri_t::url_t & url, const vector <char> & entity, const unordered_multimap <string, string> & headers, server::awh_t * awh){
 			for(auto & header : headers)
 				cout << "HEADER: " << header.first << ": " << header.second << endl;
 
