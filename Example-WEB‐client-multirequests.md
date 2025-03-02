@@ -1,8 +1,8 @@
 ```c++
 #include <client/awh.hpp>
 
-using namespace std;
 using namespace awh;
+using namespace placeholders;
 
 class WebClient {
 	private:
@@ -12,9 +12,7 @@ class WebClient {
 		const log_t * _log;
 	public:
 		
-		void message(const int32_t sid, const uint64_t rid, const uint32_t code, const string & message){
-			(void) rid;
-			
+		void message(const int32_t sid, [[maybe_unused]] const uint64_t rid, const uint32_t code, const string & message){
 			if(code >= 300)
 				this->_log->print("Request failed: %u %s stream=%i", log_t::flag_t::WARNING, code, message.c_str(), sid);
 		}
@@ -38,11 +36,7 @@ class WebClient {
 			}
 		}
 
-		void entity(const int32_t sid, const uint64_t rid, const uint32_t code, const string & message, const vector <char> & entity, client::awh_t * awh){
-
-			(void) sid;
-			(void) rid;
-
+		void entity([[maybe_unused]] const int32_t sid, [[maybe_unused]] const uint64_t rid, [[maybe_unused]] const uint32_t code, const string & message, const vector <char> & entity, client::awh_t * awh){
 			this->_count++;
 
 			cout << "RESPONSE: " << string(entity.begin(), entity.end()) << endl;
@@ -51,20 +45,14 @@ class WebClient {
 				awh->stop();
 		}
 
-		void headers(const int32_t sid, const uint64_t rid, const uint32_t code, const string & message, const unordered_multimap <string, string> & headers){
-			(void) sid;
-			(void) rid;
-
+		void headers([[maybe_unused]] const int32_t sid, [[maybe_unused]] const uint64_t rid, [[maybe_unused]] const uint32_t code, const string & message, const unordered_multimap <string, string> & headers){
 			for(auto & header : headers)
 				cout << "HEADER: " << header.first << ": " << header.second << endl;
 
 			cout << endl;
 		}
 
-		void complete(const int32_t sid, const uint64_t rid, const uint32_t code, const string & message, const vector <char> & entity, const unordered_multimap <string, string> & headers, client::awh_t * awh){
-			(void) sid;
-			(void) rid;
-
+		void complete([[maybe_unused]] const int32_t sid, [[maybe_unused]] const uint64_t rid, [[maybe_unused]] const uint32_t code, const string & message, const vector <char> & entity, const unordered_multimap <string, string> & headers, client::awh_t * awh){
 			this->_count++;
 
 			for(auto & header : headers)
