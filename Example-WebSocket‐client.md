@@ -1,7 +1,6 @@
 ```c++
 #include <client/ws.hpp>
 
-using namespace std;
 using namespace awh;
 using namespace client;
 using namespace placeholders;
