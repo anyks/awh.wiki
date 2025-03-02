@@ -1,8 +1,8 @@
 ```c++
 #include <server/sample.hpp>
 
-using namespace std;
 using namespace awh;
+using namespace placeholders;
 
 class Server {
 	private:
@@ -16,15 +16,11 @@ class Server {
 			return true;
 		}
 
-		void active(const uint64_t bid, const server::sample_t::mode_t mode){
-			(void) bid;
-
+		void active([[maybe_unused]] const uint64_t bid, const server::sample_t::mode_t mode){
 			this->_log->print("%s client", log_t::flag_t::INFO, (mode == server::sample_t::mode_t::CONNECT ? "Connect" : "Disconnect"));
 		}
 
 		void message(const uint64_t bid, const vector <char> & buffer, server::sample_t * sample){
-			(void) bid;
-
 			this->_log->print("%s", log_t::flag_t::INFO, string(buffer.begin(), buffer.end()).c_str());
 
 			sample->send(bid, buffer.data(), buffer.size());
