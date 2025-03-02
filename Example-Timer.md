@@ -2,8 +2,8 @@
 #include <chrono>
 #include <core/timer.hpp>
 
-using namespace std;
 using namespace awh;
+using namespace placeholders;
 
 class Executor {
 	private:
@@ -28,7 +28,7 @@ class Executor {
 			}
 		}
 
-		void timeout(const uint16_t id){
+		void timeout([[maybe_unused]] const uint16_t id){
 			this->_log->print("Timeout: %u seconds", log_t::flag_t::INFO, chrono::duration_cast <chrono::seconds> (chrono::system_clock::now() - this->_ts).count());
 		}
 
