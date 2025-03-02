@@ -9,9 +9,7 @@ class Executor {
 		log_t * _log;
 	public:
 
-		void events(const cluster_t::family_t worker, const pid_t pid, const cluster_t::event_t event, cluster::core_t * core){
-			(void) pid;
-
+		void events(const cluster_t::family_t worker, [[maybe_unused]] const pid_t pid, [[maybe_unused]] const cluster_t::event_t event, cluster::core_t * core){
 			if(event == cluster_t::event_t::START){
 				switch(static_cast <uint8_t> (worker)){
 					case static_cast <uint8_t> (cluster_t::family_t::MASTER): {
