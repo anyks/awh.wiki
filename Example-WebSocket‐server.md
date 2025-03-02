@@ -1,9 +1,9 @@
 ```c++
 #include <server/ws.hpp>
 
-using namespace std;
 using namespace awh;
-using namespace awh::server;
+using namespace server;
+using namespace placeholders;
 
 class Executor {
 	private:
@@ -30,9 +30,7 @@ class Executor {
 			return true;
 		}
 
-		void active(const uint64_t bid, const server::web_t::mode_t mode){
-			(void) bid;
-
+		void active([[maybe_unused]] const uint64_t bid, const server::web_t::mode_t mode){
 			switch(static_cast <uint8_t> (mode)){
 				case static_cast <uint8_t> (server::web_t::mode_t::CONNECT):
 					this->_log->print("CONNECT", log_t::flag_t::INFO);
@@ -43,9 +41,7 @@ class Executor {
 			}
 		}
 
-		void error(const uint64_t bid, const uint32_t code, const string & mess){
-			(void) bid;
-
+		void error([[maybe_unused]] const uint64_t bid, const uint32_t code, const string & mess){
 			this->_log->print("%s [%u]", log_t::flag_t::CRITICAL, mess.c_str(), code);
 		}
 
@@ -64,11 +60,7 @@ class Executor {
 			}
 		}
 
-		void headers(const int32_t sid, const uint64_t bid, const awh::web_t::method_t method, const uri_t::url_t & url, const unordered_multimap <string, string> & headers){
-			(void) sid;
-			(void) bid;
-			(void) method;
-
+		void headers([[maybe_unused]] const int32_t sid, [[maybe_unused]] const uint64_t bid, [[maybe_unused]] const awh::web_t::method_t method, const uri_t::url_t & url, const unordered_multimap <string, string> & headers){
 			uri_t uri(this->_fmk, this->_log);
 
 			this->_log->print("REQUEST ID=%zu URL=%s", log_t::flag_t::INFO, bid, uri.url(url).c_str());
