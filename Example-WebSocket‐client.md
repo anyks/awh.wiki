@@ -3,7 +3,8 @@
 
 using namespace std;
 using namespace awh;
-using namespace awh::client;
+using namespace client;
+using namespace placeholders;
 
 class Executor {
 	private:
@@ -22,10 +23,7 @@ class Executor {
 			}
 		}
 
-		void handshake(const int32_t sid, const uint64_t rid, const client::web_t::agent_t agent, client::websocket_t * ws){
-			(void) sid;
-			(void) rid;
-
+		void handshake([[maybe_unused]] const int32_t sid, [[maybe_unused]] const uint64_t rid, const client::web_t::agent_t agent, client::websocket_t * ws){
 			if(agent == client::web_t::agent_t::WEBSOCKET){
 				this->_log->print("Handshake", log_t::flag_t::INFO);
 				
