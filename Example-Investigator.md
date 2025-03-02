@@ -3,8 +3,8 @@
 #include <sys/fmk.hpp>
 #include <sys/log.hpp>
 
-using namespace std;
 using namespace awh;
+using namespace placeholders;
 
 int32_t main(int32_t argc, char * argv[]){
 	fmk_t fmk;
