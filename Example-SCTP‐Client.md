@@ -1,8 +1,8 @@
 ```c++
 #include <client/sample.hpp>
 
-using namespace std;
 using namespace awh;
+using namespace placeholders;
 
 class Client {
 	private:
