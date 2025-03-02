@@ -9,13 +9,13 @@ class Proxy {
 		log_t * _log;
 	public:
 
-		string password([[maybe_unused]] const uint64_t bid, [[maybe_unused]] const string & login){
+		string password([[maybe_unused]] const uint64_t bid, const string & login){
 			this->_log->print("USER: %s, PASS: %s", log_t::flag_t::INFO, login.c_str(), "password");
 
 			return "password";
 		}
 
-		bool auth([[maybe_unused]] const uint64_t bid, [[maybe_unused]] const string & login, const string & password){
+		bool auth([[maybe_unused]] const uint64_t bid, const string & login, const string & password){
 			this->_log->print("USER: %s, PASS: %s", log_t::flag_t::INFO, login.c_str(), password.c_str());
 
 			return true;
