@@ -1,8 +1,8 @@
 ```c++
 #include <core/cluster.hpp>
 
-using namespace std;
 using namespace awh;
+using namespace placeholders;
 
 class Executor {
 	private:
