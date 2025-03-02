@@ -1,9 +1,9 @@
 ```c++
 #include <server/socks5.hpp>
 
-using namespace std;
 using namespace awh;
 using namespace server;
+using namespace placeholders;
 
 class Proxy {
 	private:
@@ -24,9 +24,7 @@ class Proxy {
 			return true;
 		}
 
-		void active(const uint64_t bid, const proxy_socks5_t::mode_t mode){
-			(void) bid;
-
+		void active([[maybe_unused]] const uint64_t bid, const proxy_socks5_t::mode_t mode){
 			this->_log->print("%s client", log_t::flag_t::INFO, (mode == proxy_socks5_t::mode_t::CONNECT ? "Connect" : "Disconnect"));
 		}
 	public:
