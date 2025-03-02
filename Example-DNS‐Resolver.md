@@ -2,7 +2,6 @@
 #include <net/dns.hpp>
 #include <core/core.hpp>
 
-using namespace std;
 using namespace awh;
 
 int32_t main(int32_t argc, char * argv[]){
