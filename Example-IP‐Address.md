@@ -2,7 +2,6 @@
 #include <net/net.hpp>
 
 using namespace awh;
-using namespace placeholders;
 
 int32_t main(int32_t argc, char * argv[]){
 	fmk_t fmk;
