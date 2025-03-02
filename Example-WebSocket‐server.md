@@ -2,7 +2,6 @@
 #include <server/ws.hpp>
 
 using namespace awh;
-using namespace server;
 using namespace placeholders;
 
 class Executor {
@@ -77,7 +76,7 @@ int32_t main(int32_t argc, char * argv[]){
 	log_t log(&fmk);
 
 	server::core_t core(&fmk, &log);
-	websocket_t ws(&core, &fmk, &log);
+	server::websocket_t ws(&core, &fmk, &log);
 
 	Executor executor(&fmk, &log);
 
