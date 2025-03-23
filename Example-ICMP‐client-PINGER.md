@@ -15,7 +15,7 @@ int32_t main(int32_t argc, char * argv[]){
 
 	const double result = ping.ping("api.telegram.org", 10);
 
-	log.print("PING result=%f", log_t::flag_t::INFO, result);
+	log.print("PING result=%.1f", log_t::flag_t::INFO, result);
 
 	return EXIT_SUCCESS;
 }
