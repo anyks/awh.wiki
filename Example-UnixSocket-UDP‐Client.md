@@ -46,12 +46,12 @@ int32_t main(int32_t argc, char * argv[]){
 	// sample.mode({client::sample_t::flag_t::NOT_INFO});
 	
 	core.sonet(awh::scheme_t::sonet_t::UDP);
-	core.family(awh::scheme_t::family_t::NIX);
+	core.family(awh::scheme_t::family_t::IPC);
 
 	sample.init("anyks");
 
-	sample.callback <void (const vector <char> &)> ("message", std::bind(&Client::message, &executor, _1, &sample));
-	sample.callback <void (const client::sample_t::mode_t)> ("active", std::bind(&Client::active, &executor, _1, &sample));
+	sample.on <void (const vector <char> &)> ("message", &Client::message, &executor, _1, &sample);
+	sample.on <void (const client::sample_t::mode_t)> ("active", &Client::active, &executor, _1, &sample);
 
 	sample.start();
 
