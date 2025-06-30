@@ -1,3 +1,4 @@
+### Example Timer
 ```c++
 #include <chrono>
 #include <core/timer.hpp>
@@ -42,11 +43,11 @@ class Executor {
 
 					uint16_t tid = timer->timeout(10000);
 
-					timer->attach(tid, &Executor::timeout, this, tid);
+					timer->on(tid, &Executor::timeout, this, tid);
 
 					tid = timer->interval(5000);
 
-					timer->attach(tid, &Executor::interval, this, tid, timer);
+					timer->on(tid, &Executor::interval, this, tid, timer);
 				} break;
 				case static_cast <uint8_t> (awh::core_t::status_t::STOP):
 					this->_log->print("%s", log_t::flag_t::INFO, "Stop timer");
@@ -68,7 +69,8 @@ int32_t main(int32_t argc, char * argv[]){
 	log.name("Timer");
 	log.format("%H:%M:%S %d.%m.%Y");
 
-	timer.callback <void (const awh::core_t::status_t)> ("status", std::bind(&Executor::launched, &executor, _1, &timer));
+	dynamic_cast <awh::core_t &> (timer).on <void (const awh::core_t::status_t)> ("status", &Executor::launched, &executor, _1, &timer);
+
 	timer.start();
 
 	return EXIT_SUCCESS;
