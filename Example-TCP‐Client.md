@@ -49,8 +49,8 @@ int32_t main(int32_t argc, char * argv[]){
 
 	sample.init(2222, "127.0.0.1");
 
-	sample.callback <void (const vector <char> &)> ("message", std::bind(&Client::message, &executor, _1, &sample));
-	sample.callback <void (const client::sample_t::mode_t)> ("active", std::bind(&Client::active, &executor, _1, &sample));
+	sample.on <void (const vector <char> &)> ("message", &Client::message, &executor, _1, &sample);
+	sample.on <void (const client::sample_t::mode_t)> ("active", &Client::active, &executor, _1, &sample);
 
 	sample.start();
 
