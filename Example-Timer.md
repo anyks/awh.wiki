@@ -1,7 +1,7 @@
 ### Example Timer
 ```c++
 #include <chrono>
-#include <core/timer.hpp>
+#include <awh/core/timer.hpp>
 
 using namespace awh;
 using namespace placeholders;
