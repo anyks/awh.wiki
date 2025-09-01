@@ -32,8 +32,8 @@
 
 ### Example Date and Time
 ```c++
-#include <sys/log.hpp>
-#include <sys/chrono.hpp>
+#include <awh/sys/log.hpp>
+#include <awh/sys/chrono.hpp>
 
 using namespace awh;
 
