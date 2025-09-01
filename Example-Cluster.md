@@ -1,6 +1,6 @@
 ### Example Cluster
 ```c++
-#include <core/cluster.hpp>
+#include <awh/core/cluster.hpp>
 
 using namespace awh;
 using namespace placeholders;
