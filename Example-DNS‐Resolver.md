@@ -1,6 +1,6 @@
 ```c++
-#include <net/dns.hpp>
-#include <core/core.hpp>
+#include <awh/net/dns.hpp>
+#include <awh/core/core.hpp>
 
 using namespace awh;
 
