@@ -1,6 +1,6 @@
 ```c++
-#include <net/ping.hpp>
-#include <core/core.hpp>
+#include <awh/net/ping.hpp>
+#include <awh/core/core.hpp>
 
 using namespace awh;
 
