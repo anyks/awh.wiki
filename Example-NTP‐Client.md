@@ -1,6 +1,6 @@
 ```c++
-#include <net/ntp.hpp>
-#include <core/core.hpp>
+#include <awh/net/ntp.hpp>
+#include <awh/core/core.hpp>
 
 using namespace awh;
 
