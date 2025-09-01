@@ -1,5 +1,5 @@
 ```c++
-#include <client/ws.hpp>
+#include <awh/client/ws.hpp>
 
 using namespace awh;
 using namespace placeholders;
